@@ -68,19 +68,26 @@ export class FieldValue {
   }
 }
 
-export class FieldPath {
-  private readonly segments: string[];
+const fieldPathSegments = new WeakMap<FieldPath, string[]>();
 
-  constructor(...segments: string[]) {
-    this.segments = segments;
+export class FieldPath {
+  constructor(...fieldNames: string[]) {
+    fieldPathSegments.set(this, fieldNames);
   }
 
   static documentId(): FieldPath {
     return new FieldPath("__name__");
   }
 
+  isEqual(other: FieldPath): boolean {
+    if (this === other) return true;
+    const a = fieldPathSegments.get(this) ?? [];
+    const b = fieldPathSegments.get(other) ?? [];
+    return a.length === b.length && a.every((seg, idx) => seg === b[idx]);
+  }
+
   toString(): string {
-    return this.segments.join(".");
+    return (fieldPathSegments.get(this) ?? []).join(".");
   }
 }
 
