@@ -1,6 +1,7 @@
 "use server";
 
 import { adminAuth, adminDb } from "@/lib/firebase/admin";
+import { getServerEnv } from "@/lib/firebase/server-env";
 import { getStorage } from "firebase-admin/storage";
 import { requireUser } from "@/lib/auth/session";
 import {
@@ -283,17 +284,25 @@ async function getFirebaseAuthOverview(): Promise<FirebaseAuthOverviewData> {
  * Retrieves storage usage from Cloudflare R2 for all configured application buckets.
  */
 async function getCloudflareR2Overview(): Promise<R2OverviewData> {
-  const accountId = process.env.R2_ACCOUNT_ID;
+  const accountId = getServerEnv("R2_ACCOUNT_ID");
   const endpoint =
-    process.env.R2_ENDPOINT ||
+    getServerEnv("R2_ENDPOINT") ||
     (accountId ? `https://${accountId}.r2.cloudflarestorage.com` : "");
 
   const generalAccessKey =
-    process.env.R2_ACCESS_KEY_ID || process.env.R2_INVOICE_ACCESS_KEY_ID;
+    getServerEnv("R2_ACCESS_KEY_ID") || getServerEnv("R2_INVOICE_ACCESS_KEY_ID");
   const generalSecretKey =
-    process.env.R2_SECRET_ACCESS_KEY || process.env.R2_INVOICE_SECRET_ACCESS_KEY;
+    getServerEnv("R2_SECRET_ACCESS_KEY") || getServerEnv("R2_INVOICE_SECRET_ACCESS_KEY");
 
-  if (!endpoint || (!generalAccessKey && !process.env.R2_VENDORS_ACCESS_KEY_ID)) {
+  const vendorsBucketName = getServerEnv("R2_VENDORS_BUCKET_NAME");
+  const vendorsAccessKeyId = getServerEnv("R2_VENDORS_ACCESS_KEY_ID");
+  const vendorsSecretAccessKey = getServerEnv("R2_VENDORS_SECRET_ACCESS_KEY");
+  const invoiceBucketName = getServerEnv("R2_INVOICE_BUCKET_NAME");
+  const invoiceAccessKeyId = getServerEnv("R2_INVOICE_ACCESS_KEY_ID");
+  const invoiceSecretAccessKey = getServerEnv("R2_INVOICE_SECRET_ACCESS_KEY");
+  const packageBucketName = getServerEnv("R2_BUCKET_NAME");
+
+  if (!endpoint || (!generalAccessKey && !vendorsAccessKeyId)) {
     return {
       buckets: [],
       configuredBucketsCount: 0,
@@ -334,14 +343,14 @@ async function getCloudflareR2Overview(): Promise<R2OverviewData> {
   }
 
   // Add all application-used buckets from configuration
-  if (process.env.R2_INVOICE_BUCKET_NAME) {
-    bucketCandidates.push(process.env.R2_INVOICE_BUCKET_NAME);
+  if (invoiceBucketName) {
+    bucketCandidates.push(invoiceBucketName);
   }
-  if (process.env.R2_VENDORS_BUCKET_NAME) {
-    bucketCandidates.push(process.env.R2_VENDORS_BUCKET_NAME);
+  if (vendorsBucketName) {
+    bucketCandidates.push(vendorsBucketName);
   }
-  if (process.env.R2_BUCKET_NAME) {
-    bucketCandidates.push(process.env.R2_BUCKET_NAME);
+  if (packageBucketName) {
+    bucketCandidates.push(packageBucketName);
   }
 
   // Deduplicate buckets
@@ -372,12 +381,12 @@ async function getCloudflareR2Overview(): Promise<R2OverviewData> {
     let keyId = generalAccessKey;
     let secretKey = generalSecretKey;
 
-    if (bucket === process.env.R2_VENDORS_BUCKET_NAME && process.env.R2_VENDORS_ACCESS_KEY_ID) {
-      keyId = process.env.R2_VENDORS_ACCESS_KEY_ID;
-      secretKey = process.env.R2_VENDORS_SECRET_ACCESS_KEY || generalSecretKey;
-    } else if (bucket === process.env.R2_INVOICE_BUCKET_NAME && process.env.R2_INVOICE_ACCESS_KEY_ID) {
-      keyId = process.env.R2_INVOICE_ACCESS_KEY_ID;
-      secretKey = process.env.R2_INVOICE_SECRET_ACCESS_KEY || generalSecretKey;
+    if (bucket === vendorsBucketName && vendorsAccessKeyId) {
+      keyId = vendorsAccessKeyId;
+      secretKey = vendorsSecretAccessKey || generalSecretKey;
+    } else if (bucket === invoiceBucketName && invoiceAccessKeyId) {
+      keyId = invoiceAccessKeyId;
+      secretKey = invoiceSecretAccessKey || generalSecretKey;
     }
 
     if (!keyId || !secretKey) {
@@ -453,17 +462,17 @@ async function getCloudflareR2Overview(): Promise<R2OverviewData> {
       // vendor uploads are stored inside the primary bucket under "vendors/" folder.
       if (
         isDenied &&
-        process.env.R2_INVOICE_BUCKET_NAME &&
-        bucket === (process.env.R2_VENDORS_BUCKET_NAME || "vendors") &&
-        bucket !== process.env.R2_INVOICE_BUCKET_NAME
+        invoiceBucketName &&
+        bucket === (vendorsBucketName || "vendors") &&
+        bucket !== invoiceBucketName
       ) {
         try {
           const fallbackS3 = new S3Client({
             region: "auto",
             endpoint,
             credentials: {
-              accessKeyId: process.env.R2_INVOICE_ACCESS_KEY_ID || generalAccessKey!,
-              secretAccessKey: process.env.R2_INVOICE_SECRET_ACCESS_KEY || generalSecretKey!,
+              accessKeyId: invoiceAccessKeyId || generalAccessKey!,
+              secretAccessKey: invoiceSecretAccessKey || generalSecretKey!,
             },
           });
           let vendorCount = 0;
@@ -473,7 +482,7 @@ async function getCloudflareR2Overview(): Promise<R2OverviewData> {
           do {
             const listRes: ListObjectsV2CommandOutput = await fallbackS3.send(
               new ListObjectsV2Command({
-                Bucket: process.env.R2_INVOICE_BUCKET_NAME,
+                Bucket: invoiceBucketName,
                 Prefix: "vendors/",
                 ContinuationToken: vContToken,
               })
@@ -493,7 +502,7 @@ async function getCloudflareR2Overview(): Promise<R2OverviewData> {
 
           const vGbNum = vendorBytes / (1024 * 1024 * 1024);
           bucketResults.push({
-            bucketName: `${bucket} (Active under ${process.env.R2_INVOICE_BUCKET_NAME}/vendors/)`,
+            bucketName: `${bucket} (Active under ${invoiceBucketName}/vendors/)`,
             objectCount: vendorCount,
             totalBytes: vendorBytes,
             sizeFormatted: formatBytes(vendorBytes),
@@ -543,7 +552,7 @@ async function getCloudflareR2Overview(): Promise<R2OverviewData> {
 }
 
 async function getFirestoreStorageOverview(): Promise<FirestoreStorageUsageInfo> {
-  const projectId = process.env.FIREBASE_PROJECT_ID || "unknown";
+  const projectId = getServerEnv("FIREBASE_PROJECT_ID") || "unknown";
 
   // Attempt to query Google Cloud Monitoring API for the real byte metric.
   // Requires the service account to have roles/monitoring.viewer in GCP IAM.
@@ -652,10 +661,11 @@ async function getFirebaseCloudStorageOverview(): Promise<FirebaseCloudStorageOv
 
   try {
     const storage = getStorage();
+    const firebaseProjectId = getServerEnv("FIREBASE_PROJECT_ID");
     const configuredBucket =
-      process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET ||
-      (process.env.FIREBASE_PROJECT_ID
-        ? `${process.env.FIREBASE_PROJECT_ID}.firebasestorage.app`
+      getServerEnv("NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET") ||
+      (firebaseProjectId
+        ? `${firebaseProjectId}.firebasestorage.app`
         : "");
 
     const bucketNames: string[] = [];

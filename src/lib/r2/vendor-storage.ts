@@ -4,22 +4,23 @@ import {
   DeleteObjectCommand,
   GetObjectCommand,
 } from "@aws-sdk/client-s3";
+import { getServerEnv } from "@/lib/firebase/server-env";
 
 export function createVendorStorageConfig(preferBucket?: string) {
-  const accountId = process.env.R2_ACCOUNT_ID;
+  const accountId = getServerEnv("R2_ACCOUNT_ID");
   const endpoint =
-    process.env.R2_ENDPOINT ||
+    getServerEnv("R2_ENDPOINT") ||
     `https://${accountId}.r2.cloudflarestorage.com`;
   const accessKeyId =
-    process.env.R2_VENDORS_ACCESS_KEY_ID ||
-    process.env.R2_ACCESS_KEY_ID ||
-    process.env.R2_INVOICE_ACCESS_KEY_ID;
+    getServerEnv("R2_VENDORS_ACCESS_KEY_ID") ||
+    getServerEnv("R2_ACCESS_KEY_ID") ||
+    getServerEnv("R2_INVOICE_ACCESS_KEY_ID");
   const secretAccessKey =
-    process.env.R2_VENDORS_SECRET_ACCESS_KEY ||
-    process.env.R2_SECRET_ACCESS_KEY ||
-    process.env.R2_INVOICE_SECRET_ACCESS_KEY;
+    getServerEnv("R2_VENDORS_SECRET_ACCESS_KEY") ||
+    getServerEnv("R2_SECRET_ACCESS_KEY") ||
+    getServerEnv("R2_INVOICE_SECRET_ACCESS_KEY");
   const bucket =
-    preferBucket || process.env.R2_VENDORS_BUCKET_NAME || "vendors";
+    preferBucket || getServerEnv("R2_VENDORS_BUCKET_NAME") || "vendors";
 
   if (!accessKeyId || !secretAccessKey) {
     throw new Error("Missing R2 credentials in environment variables");
@@ -43,7 +44,7 @@ export async function uploadVendorImageToR2(
   contentType: string,
   vendorType: "travels" | "hotel"
 ): Promise<{ objectKey: string; url: string }> {
-  const primaryBucket = process.env.R2_VENDORS_BUCKET_NAME || "vendors";
+  const primaryBucket = getServerEnv("R2_VENDORS_BUCKET_NAME") || "vendors";
   const { client } = createVendorStorageConfig();
 
   const timestamp = Date.now();
@@ -71,13 +72,14 @@ export async function uploadVendorImageToR2(
       ("name" in err && (err as { name: string }).name === "AccessDenied" ||
         "message" in err && String((err as { message: string }).message).includes("Access Denied"));
 
+    const invoiceBucket = getServerEnv("R2_INVOICE_BUCKET_NAME");
     // Fallback: If primary bucket is not accessible with current credentials, use configured bucket under vendors/
     if (
       isAccessDenied &&
-      process.env.R2_INVOICE_BUCKET_NAME &&
-      primaryBucket !== process.env.R2_INVOICE_BUCKET_NAME
+      invoiceBucket &&
+      primaryBucket !== invoiceBucket
     ) {
-      const fallbackBucket = process.env.R2_INVOICE_BUCKET_NAME;
+      const fallbackBucket = invoiceBucket;
       const fallbackKey = `vendors/${relativeKey}`;
 
       await client.send(
@@ -101,9 +103,11 @@ export async function getVendorImageFromR2(
   objectKey: string
 ): Promise<{ body: any; contentType: string }> {
   const { client } = createVendorStorageConfig();
-  const primaryBucket = objectKey.startsWith("vendors/") && process.env.R2_INVOICE_BUCKET_NAME
-    ? process.env.R2_INVOICE_BUCKET_NAME
-    : (process.env.R2_VENDORS_BUCKET_NAME || "vendors");
+  const invoiceBucket = getServerEnv("R2_INVOICE_BUCKET_NAME");
+  const vendorsBucket = getServerEnv("R2_VENDORS_BUCKET_NAME") || "vendors";
+  const primaryBucket = objectKey.startsWith("vendors/") && invoiceBucket
+    ? invoiceBucket
+    : vendorsBucket;
 
   try {
     const res = await client.send(
@@ -119,13 +123,13 @@ export async function getVendorImageFromR2(
   } catch (err: unknown) {
     // Fallback attempt with the other bucket
     if (
-      process.env.R2_INVOICE_BUCKET_NAME &&
-      primaryBucket !== process.env.R2_INVOICE_BUCKET_NAME
+      invoiceBucket &&
+      primaryBucket !== invoiceBucket
     ) {
       const altKey = objectKey.startsWith("vendors/") ? objectKey : `vendors/${objectKey}`;
       const res = await client.send(
         new GetObjectCommand({
-          Bucket: process.env.R2_INVOICE_BUCKET_NAME,
+          Bucket: invoiceBucket,
           Key: altKey,
         })
       );
@@ -142,10 +146,12 @@ export async function deleteVendorImageFromR2(
   objectKey: string
 ): Promise<void> {
   const { client } = createVendorStorageConfig();
+  const invoiceBucket = getServerEnv("R2_INVOICE_BUCKET_NAME");
+  const vendorsBucket = getServerEnv("R2_VENDORS_BUCKET_NAME") || "vendors";
   const bucket =
-    objectKey.startsWith("vendors/") && process.env.R2_INVOICE_BUCKET_NAME
-      ? process.env.R2_INVOICE_BUCKET_NAME
-      : (process.env.R2_VENDORS_BUCKET_NAME || "vendors");
+    objectKey.startsWith("vendors/") && invoiceBucket
+      ? invoiceBucket
+      : vendorsBucket;
 
   try {
     await client.send(
@@ -157,8 +163,8 @@ export async function deleteVendorImageFromR2(
   } catch {
     // Try alternate bucket if available
     if (
-      process.env.R2_INVOICE_BUCKET_NAME &&
-      bucket !== process.env.R2_INVOICE_BUCKET_NAME
+      invoiceBucket &&
+      bucket !== invoiceBucket
     ) {
       const altKey = objectKey.startsWith("vendors/")
         ? objectKey
@@ -166,7 +172,7 @@ export async function deleteVendorImageFromR2(
       await client
         .send(
           new DeleteObjectCommand({
-            Bucket: process.env.R2_INVOICE_BUCKET_NAME,
+            Bucket: invoiceBucket,
             Key: altKey,
           })
         )

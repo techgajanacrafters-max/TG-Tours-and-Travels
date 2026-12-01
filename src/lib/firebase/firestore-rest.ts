@@ -1,4 +1,5 @@
 import "server-only";
+import { getFirebaseAdminCredentials } from "./server-env";
 
 /* -------------------------------------------------------------------------- */
 /*  Cloudflare Workers-compatible Firestore v1 REST Client                    */
@@ -124,35 +125,8 @@ function pemToArrayBuffer(pem: string): ArrayBuffer {
   return bytes.buffer;
 }
 
-function getServiceAccountConfig() {
-  const projectId = process.env.FIREBASE_PROJECT_ID?.trim();
-  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL?.trim();
-  const rawPrivateKey = process.env.FIREBASE_PRIVATE_KEY;
-
-  const missing: string[] = [];
-  if (!projectId) missing.push("FIREBASE_PROJECT_ID");
-  if (!clientEmail) missing.push("FIREBASE_CLIENT_EMAIL");
-  if (!rawPrivateKey) missing.push("FIREBASE_PRIVATE_KEY");
-
-  if (missing.length > 0) {
-    throw new Error(
-      `Firebase Admin configuration is incomplete. Missing environment variable(s): ${missing.join(", ")}.`,
-    );
-  }
-
-  const publicProjectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID?.trim();
-  if (publicProjectId && publicProjectId !== projectId) {
-    throw new Error(
-      `Firebase project mismatch: FIREBASE_PROJECT_ID ("${projectId}") does not match NEXT_PUBLIC_FIREBASE_PROJECT_ID ("${publicProjectId}").`,
-    );
-  }
-
-  const privateKey = rawPrivateKey!.replace(/^["']|["']$/g, "").replace(/\\n/g, "\n");
-  return { projectId: projectId!, clientEmail: clientEmail!, privateKey };
-}
-
 async function getAccessToken(): Promise<{ accessToken: string; projectId: string }> {
-  const { projectId, clientEmail, privateKey } = getServiceAccountConfig();
+  const { projectId, clientEmail, privateKey } = getFirebaseAdminCredentials();
 
   if (cachedToken && cachedToken.projectId === projectId && Date.now() < cachedToken.expiresAtMs - 60_000) {
     return { accessToken: cachedToken.accessToken, projectId };
@@ -837,7 +811,10 @@ export class RestWriteBatch {
     if (this.ops.length === 0) return;
     const { projectId } = await getAccessToken();
     const writes = this.ops.flatMap((op) => buildWriteOps(projectId, op.path, op.mode, op.data).map((w) => w.write));
-    await firestoreFetch("POST", ":commit", { writes });
+    const BATCH_MAX_WRITES = 500;
+    for (let i = 0; i < writes.length; i += BATCH_MAX_WRITES) {
+      await firestoreFetch("POST", ":commit", { writes: writes.slice(i, i + BATCH_MAX_WRITES) });
+    }
   }
 }
 
@@ -898,21 +875,27 @@ export class RestFirestore {
   async getAll(...refs: RestDocumentReference[]): Promise<RestDocumentSnapshot[]> {
     if (refs.length === 0) return [];
     const { projectId } = await getAccessToken();
-    const names = refs.map((r) => docName(projectId, r.path));
-    const { json } = await firestoreFetch("POST", ":batchGet", { documents: names });
-    const rows = Array.isArray(json)
-      ? (json as Array<{ found?: FirestoreDocument; missing?: string }>)
-      : [];
+    const uniqueNames = Array.from(new Set(refs.map((r) => docName(projectId, r.path))));
     const byPath = new Map<string, RestDocumentSnapshot>();
-    for (const row of rows) {
-      if (row.found) {
-        const p = docPathFromName(row.found.name);
-        byPath.set(p, new RestDocumentSnapshot(new RestDocumentReference(p), true, decodeFields(row.found.fields)));
-      } else if (row.missing) {
-        const p = docPathFromName(row.missing);
-        byPath.set(p, new RestDocumentSnapshot(new RestDocumentReference(p), false));
+    const BATCH_GET_MAX = 100;
+
+    for (let i = 0; i < uniqueNames.length; i += BATCH_GET_MAX) {
+      const chunk = uniqueNames.slice(i, i + BATCH_GET_MAX);
+      const { json } = await firestoreFetch("POST", ":batchGet", { documents: chunk });
+      const rows = Array.isArray(json)
+        ? (json as Array<{ found?: FirestoreDocument; missing?: string }>)
+        : [];
+      for (const row of rows) {
+        if (row.found) {
+          const p = docPathFromName(row.found.name);
+          byPath.set(p, new RestDocumentSnapshot(new RestDocumentReference(p), true, decodeFields(row.found.fields)));
+        } else if (row.missing) {
+          const p = docPathFromName(row.missing);
+          byPath.set(p, new RestDocumentSnapshot(new RestDocumentReference(p), false));
+        }
       }
     }
+
     return refs.map((r) => byPath.get(r.path) ?? new RestDocumentSnapshot(r, false));
   }
 

@@ -1,16 +1,17 @@
 import "server-only";
 import { S3Client } from "@aws-sdk/client-s3";
+import { getServerEnv } from "@/lib/firebase/server-env";
 
 type InvoiceStorageConfig =
   | { ok: true; client: S3Client; bucketName: string }
   | { ok: false; error: string };
 
 export function createInvoiceStorageConfig(): InvoiceStorageConfig {
-  const accountId = process.env.R2_ACCOUNT_ID;
-  const endpoint = process.env.R2_ENDPOINT;
-  const bucketName = process.env.R2_INVOICE_BUCKET_NAME;
-  const accessKeyId = process.env.R2_INVOICE_ACCESS_KEY_ID;
-  const secretAccessKey = process.env.R2_INVOICE_SECRET_ACCESS_KEY;
+  const accountId = getServerEnv("R2_ACCOUNT_ID");
+  const endpoint = getServerEnv("R2_ENDPOINT");
+  const bucketName = getServerEnv("R2_INVOICE_BUCKET_NAME");
+  const accessKeyId = getServerEnv("R2_INVOICE_ACCESS_KEY_ID");
+  const secretAccessKey = getServerEnv("R2_INVOICE_SECRET_ACCESS_KEY");
   const missing = [
     !accountId && "R2_ACCOUNT_ID",
     !endpoint && "R2_ENDPOINT",

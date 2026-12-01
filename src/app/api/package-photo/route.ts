@@ -1,5 +1,6 @@
 import { getCurrentUser } from "@/lib/auth/session";
 import { canAccessModule } from "@/components/layout/nav-items";
+import { getServerEnv } from "@/lib/firebase/server-env";
 
 const MAX_IMAGE_SIZE = 8 * 1024 * 1024;
 const ALLOWED_CONTENT_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -14,7 +15,7 @@ export async function GET(request: Request) {
   }
 
   const photoUrl = new URL(request.url).searchParams.get("url");
-  const publicBaseUrl = process.env.R2_PUBLIC_BASE_URL;
+  const publicBaseUrl = getServerEnv("R2_PUBLIC_BASE_URL");
   if (!photoUrl || !publicBaseUrl) {
     return Response.json({ error: "Photo sharing is not configured" }, { status: 400 });
   }

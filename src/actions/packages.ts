@@ -3,6 +3,7 @@ import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { revalidatePath } from "next/cache";
 import { randomUUID } from "node:crypto";
 import { adminDb } from "@/lib/firebase/admin";
+import { getServerEnv } from "@/lib/firebase/server-env";
 import { requireModuleEditor } from "@/lib/auth/session";
 import { toMinor } from "@/lib/finance/currency";
 import type { MoneyEntry } from "@/lib/finance/fx";
@@ -44,12 +45,12 @@ export async function uploadPackageImage(formData: FormData) {
     return { ok: false as const, error: "Use a JPEG, PNG, or WebP image up to 8 MB" };
   }
 
-  const accountId = process.env.R2_ACCOUNT_ID;
-  const accessKeyId = process.env.R2_ACCESS_KEY_ID;
-  const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
-  const bucketName = process.env.R2_BUCKET_NAME;
-  const endpoint = process.env.R2_ENDPOINT;
-  const publicBaseUrl = process.env.R2_PUBLIC_BASE_URL;
+  const accountId = getServerEnv("R2_ACCOUNT_ID");
+  const accessKeyId = getServerEnv("R2_ACCESS_KEY_ID");
+  const secretAccessKey = getServerEnv("R2_SECRET_ACCESS_KEY");
+  const bucketName = getServerEnv("R2_BUCKET_NAME");
+  const endpoint = getServerEnv("R2_ENDPOINT");
+  const publicBaseUrl = getServerEnv("R2_PUBLIC_BASE_URL");
   if (!accountId || !accessKeyId || !secretAccessKey || !bucketName || !endpoint) {
     return { ok: false as const, error: "Set the R2 account, credentials, bucket, and endpoint to enable image uploads" };
   }

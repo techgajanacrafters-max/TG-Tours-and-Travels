@@ -1,8 +1,9 @@
 import "server-only";
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
+import { getServerEnv } from "@/lib/firebase/server-env";
 
 function getKey() {
-  const raw = process.env.ID_ENCRYPTION_KEY;
+  const raw = getServerEnv("ID_ENCRYPTION_KEY");
   if (!raw) throw new Error("ID_ENCRYPTION_KEY is not set");
   const key = Buffer.from(raw, "base64");
   if (key.length !== 32) throw new Error("ID_ENCRYPTION_KEY must be 32 bytes, base64 encoded");
