@@ -1,5 +1,5 @@
 import "server-only";
-import { FieldPath } from "firebase-admin/firestore";
+import { FieldPath } from "@/lib/firebase/firestore-rest";
 import { adminDb } from "@/lib/firebase/admin";
 import { COL, serializeDoc } from "@/lib/firestore/helpers";
 import type { Customer } from "@/types/models";

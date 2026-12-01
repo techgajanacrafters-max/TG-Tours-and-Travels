@@ -1,6 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { FieldValue } from "firebase-admin/firestore";
+import { FieldValue } from "@/lib/firebase/firestore-rest";
 import { adminDb } from "@/lib/firebase/admin";
 import { requireUser } from "@/lib/auth/session";
 import { settingsSchema } from "@/lib/validators/settings";

@@ -14,7 +14,7 @@ import {
 } from "@/lib/validators/package";
 import type { Role } from "@/types/roles";
 import type { TravelPackage } from "@/types/models";
-import { FieldValue } from "firebase-admin/firestore";
+import { FieldValue } from "@/lib/firebase/firestore-rest";
 
 type Result = { ok: true; id: string } | { ok: false; error: string };
 const MANAGE: Role[] = ["admin", "manager"];

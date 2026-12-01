@@ -2,7 +2,7 @@
 import { randomUUID } from "node:crypto";
 import { DeleteObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
 import { revalidatePath } from "next/cache";
-import { FieldValue } from "firebase-admin/firestore";
+import { FieldValue } from "@/lib/firebase/firestore-rest";
 import { adminDb } from "@/lib/firebase/admin";
 import { requireModuleEditor } from "@/lib/auth/session";
 import { blockReason } from "@/lib/booking-utils";

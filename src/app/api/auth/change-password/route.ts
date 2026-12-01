@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentUser, SESSION_COOKIE } from "@/lib/auth/session";
-import { adminAuth } from "@/lib/firebase/admin";
+import { adminAuth } from "@/lib/firebase/admin-auth";
 
 const requestSchema = z.object({
   idToken: z.string().min(1).max(10_000),

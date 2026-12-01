@@ -1,5 +1,5 @@
 import "server-only";
-import { FieldPath, FieldValue, Timestamp } from "firebase-admin/firestore";
+import { FieldPath, FieldValue, Timestamp } from "@/lib/firebase/firestore-rest";
 import { adminDb } from "@/lib/firebase/admin";
 import { COL, serializeDoc } from "@/lib/firestore/helpers";
 import { convertMoneyEntryAmount } from "@/lib/finance/fx";
