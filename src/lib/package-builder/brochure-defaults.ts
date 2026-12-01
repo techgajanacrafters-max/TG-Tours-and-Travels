@@ -211,7 +211,7 @@ export const defaultData = (): BrochureData => ({
     { text: 'An advance payment of 40% is required to confirm the booking.' },
     { text: 'Full payment must be completed before the departure date.' },
     { text: 'Any damage caused to property or vehicle will be the liability of the guest.' },
-    { text: 'ADN Adventures is not responsible for loss of personal belongings.' },
+    { text: 'TG Tours and Travels is not responsible for loss of personal belongings.' },
     { text: 'Valid ID documents must be submitted at the time of booking.' },
   ]),
   paymentCharges: withIds([
@@ -231,7 +231,7 @@ export const defaultData = (): BrochureData => ({
     ifsc: 'SBIN0011733',
     branch: 'Velachery',
     phone: '+91 80985 94364',
-    upi: 'adnadventures@upi',
+    upi: 'tgtoursandtravels@upi',
     qr: null,
     rating: 4.9,
     testimonial: 'Best trip we ever had! Everything was perfectly organized and the guides were amazing.',

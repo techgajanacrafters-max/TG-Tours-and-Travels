@@ -42,12 +42,12 @@ export function InvoiceDocument({
         className="min-w-0 border bg-white p-5 shadow-sm sm:p-8"
       >
         <header className="flex min-w-0 flex-col items-start gap-3 border-b border-slate-300 pb-4 text-left sm:flex-row sm:items-center sm:gap-4">
-          <div className="flex w-28 shrink-0 items-center justify-center sm:w-[clamp(96px,32%,182px)]">
+          <div className="flex w-24 shrink-0 items-center justify-center sm:w-28">
             <Image
-              src="/adn-logo.png"
-              alt="ADN Adventures logo"
-              width={182}
-              height={106}
+              src="/tg%20logo.jpeg"
+              alt="TG Tours and Travels logo"
+              width={1600}
+              height={1600}
               unoptimized
               className="h-auto w-full object-contain"
               priority
@@ -55,7 +55,7 @@ export function InvoiceDocument({
           </div>
           <div className="min-w-0 flex-1 break-words">
             <p className="text-xl font-bold tracking-wide uppercase sm:text-2xl">
-              {business.name || "ADN ADVENTURES"}
+              {business.name || "TG TOURS AND TRAVELS"}
             </p>
             <p className="text-lg tracking-widest uppercase">
               Tours &amp; Travels

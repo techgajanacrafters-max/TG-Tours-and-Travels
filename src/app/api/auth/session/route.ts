@@ -41,7 +41,11 @@ export async function POST(req: Request) {
       path: "/",
     });
     return res;
-  } catch {
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "";
+    if (message.includes("Firebase Admin configuration") || message.includes("Firebase project mismatch")) {
+      return NextResponse.json({ error: message }, { status: 500 });
+    }
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 }

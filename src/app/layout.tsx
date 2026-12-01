@@ -20,8 +20,17 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ADN Adventures | Admin Panel",
+  title: "TG Tours and Travels | Admin Panel",
   description: "Your Travel Our Responsibilities",
+  icons: {
+    icon: "/tg%20logo.jpeg",
+    shortcut: "/tg%20logo.jpeg",
+    apple: "/tg%20logo.jpeg",
+  },
+  openGraph: {
+    title: "TG Tours and Travels | Admin Panel",
+    description: "Your Travel Our Responsibilities",
+  },
 };
 
 export const viewport: Viewport = {

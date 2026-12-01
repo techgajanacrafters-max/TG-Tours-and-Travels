@@ -4,8 +4,8 @@ import { PackageBuilderView } from "@/components/package-builder/package-builder
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Package Builder | ADN Admin Panel",
-  description: "Interactive Tour Package PDF Generator and Brochure Builder for ADN Adventures",
+  title: "Package Builder | TG Tours and Travels Admin",
+  description: "Interactive Tour Package PDF Generator and Brochure Builder for TG Tours and Travels",
 };
 
 export default async function PackageBuilderPage() {

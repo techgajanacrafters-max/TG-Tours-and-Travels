@@ -20,7 +20,7 @@ export const Logo = ({ size = 64, color = GOLD, showText = false }: { size?: num
     {showText && (
       <div style={{ lineHeight: 1.1 }}>
         <div className="brochure-serif" style={{ fontSize: 26, fontWeight: 800, color: MAROON }}>
-          ADN ADVENTURES
+          TG TOURS AND TRAVELS
         </div>
         <div style={{ fontSize: 12, letterSpacing: 3, color: GOLD, fontWeight: 600 }}>
           EXPLORE • DISCOVER • EXPERIENCE
@@ -43,7 +43,7 @@ export const Watermark = () => (
       pointerEvents: 'none',
     }}
   >
-    <img src="/adn-logo.png" alt="watermark" style={{ width: 500, height: 340, objectFit: 'contain' }} />
+    <img src="/tg%20logo.jpeg" alt="watermark" style={{ width: 380, height: 380, objectFit: 'contain' }} />
   </div>
 );
 
@@ -64,7 +64,7 @@ export const Footer = ({ showLabel = true }: { showLabel?: boolean }) => (
     }}
   >
     <span>{showLabel ? 'Package Details Template' : ''}</span>
-    <span>www.adnadventures.com</span>
+    <span>TG Tours and Travels</span>
   </div>
 );
 
@@ -143,9 +143,9 @@ export function CoverPage({ d }: { d: BrochureData }) {
     <div className="brochure-page">
       <div style={{ position: 'absolute', top: 26, left: 56 }}>
         <img
-          src={c.logo ? c.logo : '/adn-logo.png'}
-          alt="Logo"
-          style={{ width: 230, height: 120, objectFit: 'contain' }}
+          src={c.logo ? c.logo : '/tg%20logo.jpeg'}
+          alt="TG Tours and Travels Logo"
+          style={{ width: 120, height: 120, objectFit: 'contain' }}
         />
       </div>
       <div

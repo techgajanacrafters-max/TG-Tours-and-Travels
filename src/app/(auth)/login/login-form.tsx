@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { FirebaseError } from "firebase/app";
 import { signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
@@ -19,6 +20,40 @@ const schema = z.object({
   password: z.string().min(6, "Minimum 6 characters"),
 });
 type Values = z.infer<typeof schema>;
+
+function getFirebaseAuthErrorMessage(err: unknown): string {
+  if (err instanceof FirebaseError) {
+    switch (err.code) {
+      case "auth/invalid-credential":
+        return "Incorrect email or password. Please verify your credentials.";
+      case "auth/user-not-found":
+        return "No account found with this email in Firebase Authentication.";
+      case "auth/wrong-password":
+        return "Incorrect password. Please try again.";
+      case "auth/invalid-email":
+        return "The email address format is invalid.";
+      case "auth/user-disabled":
+        return "This account has been disabled.";
+      case "auth/too-many-requests":
+        return "Too many failed attempts. Please wait a few minutes and try again.";
+      case "auth/operation-not-allowed":
+        return "Email/Password sign-in is not enabled in Firebase Authentication.";
+      case "auth/network-request-failed":
+        return "Network error while connecting to Firebase. Check your internet connection.";
+      case "auth/unauthorized-domain":
+        return "This domain is not authorized in Firebase Authentication settings.";
+      case "auth/api-key-not-valid":
+      case "auth/invalid-api-key":
+        return "Firebase API key is invalid. Check NEXT_PUBLIC_FIREBASE_API_KEY.";
+      default:
+        return `Authentication failed (${err.code}).`;
+    }
+  }
+  if (err instanceof Error && err.message) {
+    return err.message;
+  }
+  return "Unable to sign in. Please try again.";
+}
 
 export function LoginForm() {
   const router = useRouter();
@@ -57,12 +92,15 @@ export function LoginForm() {
         toast.error("Your account has no access assigned. Contact an admin.");
         return;
       }
-      if (!res.ok) throw new Error("session");
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        throw new Error(body?.error || "Failed to create login session. Check server configuration.");
+      }
 
       router.replace("/");
       router.refresh();
-    } catch {
-      toast.error("Invalid username/email or password");
+    } catch (err) {
+      toast.error(getFirebaseAuthErrorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -72,7 +110,7 @@ export function LoginForm() {
     <form onSubmit={handleSubmit(onSubmit)} className="w-full max-w-sm space-y-5">
       <div>
         <h2 className="text-2xl font-bold">Welcome back</h2>
-        <p className="text-muted-foreground text-sm">Sign in to manage ADN Adventures</p>
+        <p className="text-muted-foreground text-sm">Sign in to manage TG Tours and Travels</p>
       </div>
 
       <div className="space-y-2">

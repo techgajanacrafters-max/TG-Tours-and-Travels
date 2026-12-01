@@ -11,9 +11,10 @@ export function Sidebar({ user }: { user: SessionUser }) {
       <div className="flex-1 overflow-y-auto px-3 py-5">
         <NavLinks user={user} />
       </div>
-      <p className="text-muted-foreground border-t border-border/70 px-5 py-4 text-xs">
-        Your Travel Our Responsibilities
-      </p>
+      <div className="text-muted-foreground border-t border-border/70 px-5 py-4 text-xs">
+        <p>Your Travel Our Responsibilities</p>
+        <p className="mt-1 text-[11px] opacity-75">Developed by TG</p>
+      </div>
     </aside>
   );
 }

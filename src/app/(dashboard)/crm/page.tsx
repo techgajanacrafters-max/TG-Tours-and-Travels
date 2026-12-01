@@ -5,7 +5,7 @@ import { CrmKanbanPipeline } from "./crm-kanban-pipeline";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "CRM Pipeline | ADN Admin Panel",
+  title: "CRM Pipeline | TG Tours and Travels Admin",
 };
 
 export default async function CrmPage() {

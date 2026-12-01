@@ -23,7 +23,7 @@ export type AppSettings = z.infer<typeof settingsSchema>;
 
 export const DEFAULT_SETTINGS: AppSettings = {
   business: {
-    name: "ADN Adventures",
+    name: "TG Tours and Travels",
     tagline: "Your Travel Our Responsibilities",
     gstin: "",
     address: "",

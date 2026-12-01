@@ -9,7 +9,7 @@ interface PageProps {
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Lead Details | ADN Admin Panel",
+  title: "Lead Details | TG Tours and Travels Admin",
 };
 
 export default async function LeadDetailPage({ params }: PageProps) {

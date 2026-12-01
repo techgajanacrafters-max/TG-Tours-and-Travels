@@ -202,7 +202,7 @@ export function PackageBuilderView() {
         pdf.addImage(img, 'JPEG', 0, 0, 297, 210);
       }
       const name = (data.cover.destination || 'package').toString().toLowerCase().replace(/\s+/g, '-');
-      pdf.save(`adn-${name}-tour-package.pdf`);
+      pdf.save(`tg-${name}-tour-package.pdf`);
     } catch (e: any) {
       window.alert('PDF generation failed: ' + (e?.message || String(e)));
     } finally {
@@ -229,7 +229,7 @@ export function PackageBuilderView() {
               className="text-base font-bold text-slate-800"
               style={{ fontFamily: 'Playfair Display, Georgia, serif' }}
             >
-              ADN Adventures
+              TG Tours and Travels
             </h1>
             <p className="text-xs text-slate-500">Tour Package PDF Generator</p>
           </div>
