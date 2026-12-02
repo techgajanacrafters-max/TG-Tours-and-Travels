@@ -1,28 +1,47 @@
 import "server-only";
 import { cert, getApp, getApps, initializeApp, type App } from "firebase-admin/app";
 import { getAuth, type Auth } from "firebase-admin/auth";
-import { getFirebaseAdminCredentials } from "./server-env";
+import { getFirebaseAdminCredentialsAsync } from "./server-env";
 
-export function getAdminApp(): App {
+let initPromise: Promise<App> | null = null;
+
+export async function getAdminAppAsync(): Promise<App> {
   if (getApps().length > 0) {
     return getApp();
   }
 
-  const { projectId, clientEmail, privateKey } = getFirebaseAdminCredentials();
+  if (!initPromise) {
+    initPromise = (async () => {
+      if (getApps().length > 0) {
+        return getApp();
+      }
+      const { projectId, clientEmail, privateKey } =
+        await getFirebaseAdminCredentialsAsync();
+      return initializeApp({
+        credential: cert({
+          projectId,
+          clientEmail,
+          privateKey,
+        }),
+      });
+    })().finally(() => {
+      initPromise = null;
+    });
+  }
 
-  return initializeApp({
-    credential: cert({
-      projectId,
-      clientEmail,
-      privateKey,
-    }),
-  });
+  return initPromise;
 }
 
 export const adminAuth: Auth = new Proxy({} as Auth, {
   get(_target, prop) {
-    const auth = getAuth(getAdminApp());
-    const value = Reflect.get(auth, prop, auth);
-    return typeof value === "function" ? value.bind(auth) : value;
+    if (prop === "then") return undefined;
+    return async (...args: unknown[]) => {
+      const auth = getAuth(await getAdminAppAsync());
+      const value = Reflect.get(auth, prop, auth);
+      if (typeof value !== "function") {
+        return value;
+      }
+      return value.apply(auth, args);
+    };
   },
 });

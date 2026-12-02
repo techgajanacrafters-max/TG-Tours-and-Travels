@@ -1,5 +1,5 @@
 import "server-only";
-import { getFirebaseAdminCredentials } from "./server-env";
+import { getFirebaseAdminCredentialsAsync } from "./server-env";
 
 /* -------------------------------------------------------------------------- */
 /*  Cloudflare Workers-compatible Firestore v1 REST Client                    */
@@ -126,7 +126,7 @@ function pemToArrayBuffer(pem: string): ArrayBuffer {
 }
 
 async function getAccessToken(): Promise<{ accessToken: string; projectId: string }> {
-  const { projectId, clientEmail, privateKey } = getFirebaseAdminCredentials();
+  const { projectId, clientEmail, privateKey } = await getFirebaseAdminCredentialsAsync();
 
   if (cachedToken && cachedToken.projectId === projectId && Date.now() < cachedToken.expiresAtMs - 60_000) {
     return { accessToken: cachedToken.accessToken, projectId };
