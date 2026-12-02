@@ -42,10 +42,24 @@ export async function POST(req: Request) {
     });
     return res;
   } catch (err) {
+    const code = (err as { code?: string } | null)?.code;
     const message = err instanceof Error ? err.message : "";
-    if (message.includes("Firebase Admin configuration") || message.includes("Firebase project mismatch")) {
-      return NextResponse.json({ error: message }, { status: 500 });
+    if (
+      message.includes("Firebase Admin configuration") ||
+      message.includes("Firebase project mismatch") ||
+      code === "auth/internal-error"
+    ) {
+      return NextResponse.json(
+        { error: message || "Authentication service error" },
+        { status: 500 },
+      );
     }
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    if (code === "auth/user-disabled") {
+      return NextResponse.json({ error: "Account is disabled" }, { status: 403 });
+    }
+    return NextResponse.json(
+      { error: message || "Unauthorized", ...(code ? { code } : {}) },
+      { status: 401 },
+    );
   }
 }
