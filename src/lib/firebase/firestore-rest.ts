@@ -348,6 +348,25 @@ function expandDottedUpdate(data: Record<string, unknown>): Record<string, unkno
 
 /* ---------- REST Helpers ---------- */
 
+const GRPC_STATUS_CODE: Record<string, number> = {
+  CANCELLED: 1,
+  UNKNOWN: 2,
+  INVALID_ARGUMENT: 3,
+  DEADLINE_EXCEEDED: 4,
+  NOT_FOUND: 5,
+  ALREADY_EXISTS: 6,
+  PERMISSION_DENIED: 7,
+  RESOURCE_EXHAUSTED: 8,
+  FAILED_PRECONDITION: 9,
+  ABORTED: 10,
+  OUT_OF_RANGE: 11,
+  UNIMPLEMENTED: 12,
+  INTERNAL: 13,
+  UNAVAILABLE: 14,
+  DATA_LOSS: 15,
+  UNAUTHENTICATED: 16,
+};
+
 async function firestoreFetch(
   method: string,
   pathSuffix: string,
@@ -369,10 +388,19 @@ async function firestoreFetch(
   const text = await res.text();
   const json = text ? JSON.parse(text) : null;
   if (!res.ok && res.status !== 404) {
-    const errMsg = (json as { error?: { message?: string } })?.error?.message || text || res.statusText;
-    const err = new Error(`Firestore REST error (${res.status}): ${errMsg}`) as Error & { code?: number; status?: number };
+    const rawErr = Array.isArray(json)
+      ? (json[0] as { error?: { message?: string; status?: string } } | undefined)?.error
+      : (json as { error?: { message?: string; status?: string } } | null)?.error;
+    const errMsg = rawErr?.message || text || res.statusText;
+    const grpcCode = rawErr?.status ? GRPC_STATUS_CODE[rawErr.status] : undefined;
+    const err = new Error(`Firestore REST error (${res.status}): ${errMsg}`) as Error & {
+      code?: number | string;
+      status?: number;
+      grpcStatus?: string;
+    };
     err.status = res.status;
-    err.code = res.status;
+    err.code = grpcCode ?? res.status;
+    if (rawErr?.status) err.grpcStatus = rawErr.status;
     throw err;
   }
   return { status: res.status, json };
