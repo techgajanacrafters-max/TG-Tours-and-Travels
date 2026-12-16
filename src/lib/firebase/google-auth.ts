@@ -34,7 +34,9 @@ export function getFirebaseAdminCredentials(): {
   const privateKey = (
     cleanEnv(process.env.FIREBASE_PRIVATE_KEY) ||
     cleanEnv(process.env.FIREBASE_ADMIN_PRIVATE_KEY)
-  )?.replace(/\\n/g, "\n");
+  )
+    ?.replace(/\\n/g, "\n")
+    .replace(/\r\n/g, "\n");
 
   if (!projectId || !clientEmail || !privateKey) {
     throw new Error(
