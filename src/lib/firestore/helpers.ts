@@ -1,5 +1,5 @@
 import "server-only";
-import { FieldValue, Timestamp, type DocumentSnapshot } from "firebase-admin/firestore";
+import { FieldValue, Timestamp, type DocumentSnapshot } from "@/lib/firebase/admin";
 import type { SessionUser } from "@/types/roles";
 
 export const COL = {

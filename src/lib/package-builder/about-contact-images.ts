@@ -1,13 +1,13 @@
 import 'server-only';
 import { randomUUID } from 'node:crypto';
 import {
+  adminDb,
   FieldValue,
   Timestamp,
   type DocumentReference,
   type DocumentSnapshot,
   type Transaction,
-} from 'firebase-admin/firestore';
-import { adminDb } from '@/lib/firebase/admin';
+} from '@/lib/firebase/admin';
 import { COL, auditEntry } from '@/lib/firestore/helpers';
 import {
   ABOUT_PHOTO_SLOT_IDS,

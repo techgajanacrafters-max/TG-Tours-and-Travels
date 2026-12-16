@@ -1,5 +1,5 @@
 import "server-only";
-import { adminDb } from "@/lib/firebase/admin";
+import { adminDb, type DocumentSnapshot } from "@/lib/firebase/admin";
 import { COL, serializeDoc } from "@/lib/firestore/helpers";
 import type { TravelPackage } from "@/types/models";
 
@@ -23,7 +23,7 @@ function normalize(p: TravelPackage): TravelPackage {
   };
 }
 
-const read = (d: FirebaseFirestore.DocumentSnapshot) => normalize(serializeDoc<TravelPackage>(d));
+const read = (d: DocumentSnapshot) => normalize(serializeDoc<TravelPackage>(d));
 
 export async function listPackages(): Promise<TravelPackage[]> {
   const snap = await adminDb.collection(COL.packages).where("isDeleted", "==", false).get();

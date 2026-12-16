@@ -2,8 +2,7 @@
 import { randomUUID } from "node:crypto";
 import { DeleteObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
 import { revalidatePath } from "next/cache";
-import { FieldValue } from "firebase-admin/firestore";
-import { adminDb } from "@/lib/firebase/admin";
+import { adminDb, FieldValue, type DocumentSnapshot } from "@/lib/firebase/admin";
 import { requireModuleEditor } from "@/lib/auth/session";
 import { blockReason } from "@/lib/booking-utils";
 import { toMinor } from "@/lib/finance/currency";
@@ -64,7 +63,7 @@ function memberFields(d: MemberInput) {
   };
 }
 
-function activeSource(s: FirebaseFirestore.DocumentSnapshot) {
+function activeSource(s: DocumentSnapshot) {
   const x = s.data();
   if (!s.exists || !x || x.isDeleted || !x.active) throw new UserError("Choose an active order source");
   return x.name as string;

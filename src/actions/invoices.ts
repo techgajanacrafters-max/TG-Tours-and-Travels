@@ -2,8 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { FieldValue } from "firebase-admin/firestore";
-import { adminDb } from "@/lib/firebase/admin";
+import { adminDb, FieldValue } from "@/lib/firebase/admin";
 import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { requireModuleEditor } from "@/lib/auth/session";
 import { calcTotals } from "@/lib/finance/tax";

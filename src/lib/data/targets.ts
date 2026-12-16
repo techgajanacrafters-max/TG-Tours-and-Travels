@@ -1,6 +1,5 @@
 import "server-only";
-import { FieldPath, FieldValue, Timestamp } from "firebase-admin/firestore";
-import { adminDb } from "@/lib/firebase/admin";
+import { adminDb, FieldPath, FieldValue, Timestamp, type Query } from "@/lib/firebase/admin";
 import { COL, serializeDoc } from "@/lib/firestore/helpers";
 import { convertMoneyEntryAmount } from "@/lib/finance/fx";
 import { getSettings } from "@/lib/settings";
@@ -274,7 +273,7 @@ async function clearCompletion(target: Target) {
 export async function listTargetsWithProgress(options?: {
   employeeId?: string;
 }): Promise<TargetProgress[]> {
-  let query: FirebaseFirestore.Query = adminDb.collection(COL.targets)
+  let query: Query = adminDb.collection(COL.targets)
     .where("isDeleted", "==", false);
   if (options?.employeeId) {
     query = query.where("employeeId", "==", options.employeeId);

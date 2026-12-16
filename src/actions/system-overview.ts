@@ -1,7 +1,7 @@
 "use server";
 
 import { adminAuth, adminDb } from "@/lib/firebase/admin";
-import { getStorage } from "firebase-admin/storage";
+import { getFirebaseProjectId, getGoogleAccessToken } from "@/lib/firebase/google-auth";
 import { requireUser } from "@/lib/auth/session";
 import {
   S3Client,
@@ -651,25 +651,25 @@ async function getFirebaseCloudStorageOverview(): Promise<FirebaseCloudStorageOv
   const buckets: FirebaseCloudStorageBucketInfo[] = [];
 
   try {
-    const storage = getStorage();
+    const token = await getGoogleAccessToken();
+    const projectId = getFirebaseProjectId();
     const cleanEnv = (value?: string) =>
       value?.trim().replace(/,\s*$/, "").replace(/^["']|["']$/g, "").trim();
-    const fallbackProjectId =
-      cleanEnv(process.env.FIREBASE_PROJECT_ID) ||
-      cleanEnv(process.env.FIREBASE_ADMIN_PROJECT_ID) ||
-      cleanEnv(process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID);
     const configuredBucket =
       cleanEnv(process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET) ||
-      (fallbackProjectId ? `${fallbackProjectId}.firebasestorage.app` : "");
+      `${projectId}.firebasestorage.app`;
 
     const bucketNames: string[] = [];
 
-    // Attempt to list buckets from GCS via underlying storage client
+    // Attempt to list buckets from GCS via JSON REST API
     try {
-      const gcs = storage.bucket().storage;
-      const [gcsBuckets] = await gcs.getBuckets();
-      if (gcsBuckets && gcsBuckets.length > 0) {
-        for (const b of gcsBuckets) {
+      const listRes = await fetch(
+        `https://storage.googleapis.com/storage/v1/b?project=${encodeURIComponent(projectId)}`,
+        { headers: { Authorization: `Bearer ${token}` } },
+      );
+      if (listRes.ok) {
+        const listJson = (await listRes.json()) as { items?: Array<{ name?: string }> };
+        for (const b of listJson.items ?? []) {
           if (b.name) bucketNames.push(b.name);
         }
       }
@@ -690,10 +690,12 @@ async function getFirebaseCloudStorageOverview(): Promise<FirebaseCloudStorageOv
         : "5 GB (Legacy free tier)";
 
       try {
-        const bucket = storage.bucket(bName);
-        const [exists] = await bucket.exists();
+        const metaRes = await fetch(
+          `https://storage.googleapis.com/storage/v1/b/${encodeURIComponent(bName)}`,
+          { headers: { Authorization: `Bearer ${token}` } },
+        );
 
-        if (!exists) {
+        if (metaRes.status === 404 || !metaRes.ok) {
           buckets.push({
             bucketName: bName,
             bucketType,
@@ -717,14 +719,25 @@ async function getFirebaseCloudStorageOverview(): Promise<FirebaseCloudStorageOv
         let bytes = 0;
         let pageToken: string | undefined = undefined;
         do {
-          const queryOpts: { maxResults: number; pageToken?: string } = { maxResults: 1000 };
-          if (pageToken) queryOpts.pageToken = pageToken;
-          const [files, , apiResponse] = await bucket.getFiles(queryOpts);
+          const url = new URL(
+            `https://storage.googleapis.com/storage/v1/b/${encodeURIComponent(bName)}/o`,
+          );
+          url.searchParams.set("maxResults", "1000");
+          if (pageToken) url.searchParams.set("pageToken", pageToken);
+          const objRes = await fetch(url.toString(), {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (!objRes.ok) break;
+          const objJson = (await objRes.json()) as {
+            items?: Array<{ size?: string }>;
+            nextPageToken?: string;
+          };
+          const files = objJson.items ?? [];
           totalObjectCount += files.length;
           for (const file of files) {
-            bytes += Number(file.metadata.size || 0);
+            bytes += Number(file.size || 0);
           }
-          pageToken = (apiResponse as { nextPageToken?: string })?.nextPageToken;
+          pageToken = objJson.nextPageToken;
         } while (pageToken);
 
         const gbUsed = bytes / (1024 * 1024 * 1024);

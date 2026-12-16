@@ -1,12 +1,11 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { FieldValue } from "firebase-admin/firestore";
-import { adminDb } from "@/lib/firebase/admin";
+import { adminDb, FieldValue, type DocumentSnapshot } from "@/lib/firebase/admin";
 import { COL, serializeDoc } from "@/lib/firestore/helpers";
 import type { Invoice } from "@/types/models";
 import { todayIST } from "@/lib/format";
 
-const read = (doc: FirebaseFirestore.DocumentSnapshot) => serializeDoc<Invoice>(doc);
+const read = (doc: DocumentSnapshot) => serializeDoc<Invoice>(doc);
 
 export async function listInvoices(): Promise<Invoice[]> {
   const snapshot = await adminDb.collection(COL.invoices)

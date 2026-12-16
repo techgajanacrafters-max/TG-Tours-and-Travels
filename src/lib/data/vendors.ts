@@ -1,5 +1,5 @@
 import "server-only";
-import { adminDb } from "@/lib/firebase/admin";
+import { adminDb, type DocumentSnapshot, type Query } from "@/lib/firebase/admin";
 import { COL, serializeDoc } from "@/lib/firestore/helpers";
 import type { Vendor, VendorImage, VendorType } from "@/types/models";
 
@@ -73,7 +73,7 @@ function normalizeVendor(v: Vendor): Vendor {
   };
 }
 
-const read = (snap: FirebaseFirestore.DocumentSnapshot) =>
+const read = (snap: DocumentSnapshot) =>
   normalizeVendor(serializeDoc<Vendor>(snap));
 
 export async function getVendor(id: string): Promise<Vendor | null> {
@@ -86,7 +86,7 @@ export async function listVendors(filters?: {
   type?: VendorType | "all";
   status?: string;
 }): Promise<Vendor[]> {
-  let query: FirebaseFirestore.Query = adminDb
+  let query: Query = adminDb
     .collection(COL.vendors)
     .where("isDeleted", "==", false);
 
@@ -104,7 +104,7 @@ export async function listVendors(filters?: {
 }
 
 export async function listActiveVendors(type?: VendorType): Promise<Vendor[]> {
-  let query: FirebaseFirestore.Query = adminDb
+  let query: Query = adminDb
     .collection(COL.vendors)
     .where("isDeleted", "==", false)
     .where("status", "==", "active");

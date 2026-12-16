@@ -1,7 +1,7 @@
 "use server";
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { adminDb } from "@/lib/firebase/admin";
+import { adminDb, type QuerySnapshot } from "@/lib/firebase/admin";
 import { requireModule, requireModuleEditor } from "@/lib/auth/session";
 import { listCustomersPage } from "@/lib/data/customers";
 import {
@@ -152,7 +152,7 @@ export async function deleteCustomer(id: string): Promise<Result> {
     if (!snap.exists || snap.data()?.isDeleted) return { ok: false, error: "Customer not found" };
 
     // Block deletion while the customer is an active member of a live booking
-    let memberships: FirebaseFirestore.QuerySnapshot | null = null;
+    let memberships: QuerySnapshot | null = null;
     try {
       memberships = await adminDb.collectionGroup("members").where("customerId", "==", id).get();
     } catch (error) {

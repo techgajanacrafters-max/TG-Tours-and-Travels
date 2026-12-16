@@ -1,6 +1,12 @@
 import "server-only";
-import { FieldPath } from "firebase-admin/firestore";
-import { adminDb } from "@/lib/firebase/admin";
+import {
+  adminDb,
+  FieldPath,
+  type DocumentSnapshot,
+  type Query,
+  type QueryDocumentSnapshot,
+  type QuerySnapshot,
+} from "@/lib/firebase/admin";
 import { COL, serializeDoc } from "@/lib/firestore/helpers";
 import type { Customer } from "@/types/models";
 
@@ -19,7 +25,7 @@ function isMissingIndexError(error: unknown): boolean {
 }
 
 /** Strips the encrypted ID numbers so they can never reach the browser */
-export function toCustomer(snap: FirebaseFirestore.DocumentSnapshot): Customer {
+export function toCustomer(snap: DocumentSnapshot): Customer {
   const c = serializeDoc<Customer & { idDocs?: Array<Record<string, string>> }>(snap);
   return {
     ...c,
@@ -49,7 +55,7 @@ export async function listCustomersPage(rawQuery = "", cursor?: string | null): 
   const term = byPhone ? digits : q;
 
   const buildQuery = (excludeDeleted: boolean, after?: string | null) => {
-    let query: FirebaseFirestore.Query = adminDb.collection(COL.customers);
+    let query: Query = adminDb.collection(COL.customers);
     if (excludeDeleted) query = query.where("isDeleted", "==", false);
     query = query.orderBy(field).orderBy(FieldPath.documentId());
     if (term) query = query.where(field, ">=", term).where(field, "<", term + "\uf8ff");
@@ -60,7 +66,7 @@ export async function listCustomersPage(rawQuery = "", cursor?: string | null): 
     return query;
   };
 
-  let docs: FirebaseFirestore.QueryDocumentSnapshot[];
+  let docs: QueryDocumentSnapshot[];
   let hasMore: boolean;
   try {
     const snap = await buildQuery(true, cursor).limit(PAGE_SIZE + 1).get();
@@ -69,7 +75,7 @@ export async function listCustomersPage(rawQuery = "", cursor?: string | null): 
   } catch (error) {
     if (!isMissingIndexError(error)) throw error;
 
-    const matchingDocs: FirebaseFirestore.QueryDocumentSnapshot[] = [];
+    const matchingDocs: QueryDocumentSnapshot[] = [];
     let scanCursor = cursor;
     let exhausted = false;
     while (matchingDocs.length <= PAGE_SIZE && !exhausted) {
@@ -97,7 +103,7 @@ export async function listCustomersPage(rawQuery = "", cursor?: string | null): 
   if (customers.length > 0) {
     const customersByBooking = new Map<string, Set<string>>();
 
-    const addInvoices = (invoices: FirebaseFirestore.QuerySnapshot) => {
+    const addInvoices = (invoices: QuerySnapshot) => {
       for (const invoice of invoices.docs) {
         const data = invoice.data();
         if (data.isDeleted || typeof data.invoiceNo !== "string") continue;
@@ -209,7 +215,7 @@ export type CustomerTrip = {
 };
 
 export async function listCustomerTrips(customerId: string): Promise<CustomerTrip[]> {
-  let snap: FirebaseFirestore.QuerySnapshot;
+  let snap: QuerySnapshot;
   try {
     snap = await adminDb.collectionGroup("members").where("customerId", "==", customerId).get();
   } catch (error) {

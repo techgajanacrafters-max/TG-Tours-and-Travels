@@ -1,7 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import type { QueryDocumentSnapshot } from "firebase-admin/firestore";
-import { adminDb } from "@/lib/firebase/admin";
+import { adminDb, type QueryDocumentSnapshot } from "@/lib/firebase/admin";
 import { requireModuleEditor } from "@/lib/auth/session";
 import { toMinor } from "@/lib/finance/currency";
 import { todayIST } from "@/lib/format";

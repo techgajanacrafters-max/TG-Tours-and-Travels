@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { FieldValue } from "firebase-admin/firestore";
+import { FieldValue } from "@/lib/firebase/admin";
 import { z } from "zod";
 import { requireModule } from "@/lib/auth/session";
 import { CURRENCY_CODES } from "@/lib/finance/currency";
