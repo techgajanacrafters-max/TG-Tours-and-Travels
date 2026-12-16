@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { clientAuth } from "@/lib/firebase/client";
+import { getClientAuth } from "@/lib/firebase/client";
 
 import { resolveLoginEmail } from "@/actions/auth";
 
@@ -42,6 +42,7 @@ export function LoginForm() {
       }
 
       // 2. Sign in with resolved email and password
+      const clientAuth = getClientAuth();
       const cred = await signInWithEmailAndPassword(clientAuth, resolved.email, values.password);
       const idToken = await cred.user.getIdToken();
 

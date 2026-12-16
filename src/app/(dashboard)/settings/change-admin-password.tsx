@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { clientAuth } from "@/lib/firebase/client";
+import { getClientAuth } from "@/lib/firebase/client";
 
 function authErrorCode(error: unknown) {
   if (typeof error === "object" && error !== null && "code" in error) {
@@ -42,6 +42,7 @@ export function ChangeAdminPassword({ email }: { email: string }) {
     }
 
     startTransition(async () => {
+      const clientAuth = getClientAuth();
       try {
         const credential = await signInWithEmailAndPassword(clientAuth, email, currentPassword);
         const idToken = await credential.user.getIdToken();
