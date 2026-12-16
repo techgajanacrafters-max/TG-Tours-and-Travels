@@ -58,12 +58,33 @@ export function LoginForm() {
         toast.error("Your account has no access assigned. Contact an admin.");
         return;
       }
-      if (!res.ok) throw new Error("session");
+      if (!res.ok) {
+        toast.error("Could not start session. Please try again.");
+        return;
+      }
 
       router.replace("/");
       router.refresh();
-    } catch {
-      toast.error("Invalid username/email or password");
+    } catch (err) {
+      const code =
+        typeof err === "object" && err !== null && "code" in err
+          ? String((err as { code?: unknown }).code)
+          : "";
+      if (
+        code === "auth/invalid-credential" ||
+        code === "auth/wrong-password" ||
+        code === "auth/user-not-found" ||
+        code === "auth/invalid-email"
+      ) {
+        toast.error("Invalid username/email or password");
+      } else {
+        console.error("[LoginForm] Sign-in error:", code || err);
+        toast.error(
+          code === "auth/too-many-requests"
+            ? "Too many failed attempts. Please wait a moment and try again."
+            : "Sign-in failed. Please check your connection and try again.",
+        );
+      }
     } finally {
       setLoading(false);
     }

@@ -41,7 +41,11 @@ export async function POST(req: Request) {
       path: "/",
     });
     return res;
-  } catch {
+  } catch (err) {
+    console.error(
+      "[/api/auth/session] Verification or cookie creation failed:",
+      err instanceof Error ? err.message : String(err),
+    );
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 }
