@@ -13,6 +13,7 @@ export const EMPLOYEE_MODULES = [
   "crm",
   "order-sources",
   "invoices",
+  "quotations",
   "finance",
   "analytics",
   "targets",

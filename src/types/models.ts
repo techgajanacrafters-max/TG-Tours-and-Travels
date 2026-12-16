@@ -469,3 +469,61 @@ export type Vendor = Meta & {
   travelsDetails?: VendorTravelsDetails;
   hotelDetails?: VendorHotelDetails;
 };
+
+/* =========================================================================
+ * QUOTATION MANAGEMENT
+ * ========================================================================= */
+
+export type QuotationStatus = "draft" | "sent" | "accepted" | "rejected" | "expired";
+
+export type QuotationCharge = {
+  id: string;
+  description: string;
+  calculation: string;
+  amount: number;
+};
+
+export type Quotation = Meta & {
+  quotationNo: string; // e.g. TG/Q/26-27/0001
+  quoteDate: string; // YYYY-MM-DD
+  validUntil: string; // YYYY-MM-DD
+  status: QuotationStatus;
+  company: {
+    name: string;
+    phone: string;
+    website: string;
+    email: string;
+    vehicleRegNo: string;
+    busFeatures: string;
+  };
+  customer: {
+    name: string;
+    phone: string;
+    address: string;
+    purpose: string;
+  };
+  trip: {
+    startLocation: string;
+    endLocation: string;
+    viaPlaces: string;
+    startDateTime: string;
+    returnDateTime: string;
+    noOfDays: string;
+    noOfPassengers: string;
+    approxTotalKms: string;
+    vehicleType: string;
+  };
+  charges: QuotationCharge[];
+  totalAmount: number;
+  advanceAmount: number;
+  balancePayable: number;
+  amountInWords: string;
+  terms: string[];
+  payment: {
+    bankName: string;
+    accountNo: string;
+    ifsc: string;
+    upiId: string;
+  };
+  footerMessage: string;
+};

@@ -20,6 +20,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "CRM", href: "/crm", roles: ALL, module: "crm" },
   { label: "Order Sources", href: "/order-sources", roles: MGMT, module: "order-sources" },
   { label: "Invoices", href: "/invoices", roles: ALL, module: "invoices" },
+  { label: "Quotation", href: "/quotations", roles: ALL, module: "quotations" },
   { label: "Finance", href: "/finance", roles: MGMT, module: "finance" },
   { label: "Company Expenses", href: "/company-expenses", roles: MGMT, module: "finance" },
   { label: "Analytics", href: "/analytics", roles: MGMT, module: "analytics" },

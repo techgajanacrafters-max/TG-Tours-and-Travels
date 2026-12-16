@@ -11,6 +11,7 @@ export const COL = {
   brochurePackages: "brochurePackages",
   bookings: "bookings",
   invoices: "invoices",
+  quotations: "quotations",
   transactions: "transactions",
   expenseCategories: "expenseCategories",
   counters: "counters",
