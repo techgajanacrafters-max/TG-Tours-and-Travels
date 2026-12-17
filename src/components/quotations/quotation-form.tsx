@@ -180,7 +180,8 @@ export function QuotationForm({
       }
 
       toast.success(mode === "create" ? "Quotation created" : "Quotation updated");
-      const targetId = mode === "create" ? result.id : quotationId;
+      const targetId =
+        mode === "create" && "id" in result ? result.id : quotationId;
       router.push(targetId ? `/quotations/${targetId}` : "/quotations");
       router.refresh();
     });
@@ -339,9 +340,9 @@ export function QuotationForm({
                 <Label htmlFor="status">Status</Label>
                 <Select
                   value={values.status}
-                  onValueChange={(v) =>
-                    setValues((p) => ({ ...p, status: v as QuotationStatus }))
-                  }
+                  onValueChange={(v) => {
+                    if (v) setValues((p) => ({ ...p, status: v as QuotationStatus }));
+                  }}
                 >
                   <SelectTrigger id="status">
                     <SelectValue />

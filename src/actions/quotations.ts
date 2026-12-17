@@ -46,7 +46,7 @@ function computeQuotationTotals(data: QuotationInput) {
 
 export async function createQuotation(
   input: unknown,
-): Promise<ActionResult<{ id: string; quotationNo: string }>> {
+): Promise<{ ok: true; id: string; quotationNo: string } | { ok: false; error: string }> {
   const user = await requireModuleEditor("quotations");
   const parsed = quotationInputSchema.safeParse(input);
   if (!parsed.success) {

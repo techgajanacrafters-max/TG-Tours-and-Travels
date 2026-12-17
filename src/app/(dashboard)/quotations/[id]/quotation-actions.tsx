@@ -57,9 +57,10 @@ export function QuotationActions({
     }
   }
 
-  function handleStatusChange(nextStatus: string) {
+  function handleStatusChange(nextStatus: QuotationStatus | null) {
+    if (!nextStatus || nextStatus === quotation.status) return;
     startTransition(async () => {
-      const res = await updateQuotationStatus(quotation.id, nextStatus as QuotationStatus);
+      const res = await updateQuotationStatus(quotation.id, nextStatus);
       if (!res.ok) {
         toast.error(res.error);
         return;
