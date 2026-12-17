@@ -23,7 +23,8 @@
   "observability": {
     "enabled": true
   },
-  "vars": {
+   "vars": {
+    "FIREBASE_ADMIN_CLIENT_EMAIL": "firebase-adminsdk-fbsvc@tg-tours-and-travels.iam.gserviceaccount.com",
     "FIREBASE_ADMIN_PROJECT_ID": "tg-tours-and-travels"
-  }
+  },
 }
